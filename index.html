@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>아카펠라 스튜디오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#080C1C;
+  --panel:#111936;
+  --panel-2:#182349;
+  --line:#26315E;
+  --mint:#45EFC5;
+  --mint-dim:rgba(69,239,197,.16);
+  --blue:#7C8DF5;
+  --text:#E9EDFF;
+  --dim:#8B94BC;
+  --danger:#FF5D73;
+  --r:14px;
+  font-size:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(900px 500px at 80% -10%, rgba(124,141,245,.14), transparent 60%),
+    radial-gradient(700px 420px at -10% 30%, rgba(69,239,197,.07), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  min-height:100%;
+  padding:20px 16px calc(40px + env(safe-area-inset-bottom));
+}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{max-width:860px;margin:0 auto 18px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+header h1 .accent{color:var(--mint)}
+header p{color:var(--dim);font-size:.85rem}
+
+.panel{
+  background:linear-gradient(180deg, var(--panel), rgba(17,25,54,.85));
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:18px;
+}
+.panel[hidden]{display:none}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700;font-size:1.02rem}
+.panel-head .dot{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #fff, var(--mint) 60%);box-shadow:0 0 10px rgba(69,239,197,.7)}
+.panel-head .step-no{color:var(--dim);font-weight:600;font-size:.8rem;margin-left:auto}
+
+/* ---------- buttons / chips ---------- */
+.btn{
+  appearance:none;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel-2);color:var(--text);
+  font:inherit;font-weight:650;font-size:.95rem;
+  padding:12px 18px;cursor:pointer;
+  transition:transform .08s ease, background .15s ease, border-color .15s ease;
+}
+.btn:hover{border-color:var(--blue)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{
+  background:linear-gradient(135deg, var(--mint), #2FD3B0);
+  color:#04241B;border:none;
+  box-shadow:0 4px 18px rgba(69,239,197,.28);
+}
+.btn.danger{background:linear-gradient(135deg,#FF6B81,#E43D57);color:#fff;border:none}
+.btn:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{
+  background:rgba(124,141,245,.14);border:1px solid rgba(124,141,245,.35);
+  color:#C7CFFF;border-radius:999px;padding:7px 14px;font-size:.83rem;font-weight:600;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chip b{color:#fff;font-weight:800;margin-left:2px}
+.hint{color:var(--dim);font-size:.82rem;margin-top:12px;line-height:1.6}
+
+/* ---------- recording ---------- */
+.cam-wrap{
+  position:relative;border-radius:var(--r);overflow:hidden;
+  background:#050815;border:1px solid var(--line);
+  aspect-ratio:16/9;
+}
+.cam-wrap video{width:100%;height:100%;object-fit:cover}
+video.mirror{transform:scaleX(-1)}
+.cam-placeholder{
+  position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
+  align-items:center;justify-content:center;color:var(--dim);font-size:.9rem;
+}
+.cam-placeholder svg{opacity:.6}
+.rec-time{
+  position:absolute;top:12px;left:12px;
+  background:rgba(5,8,21,.75);border:1px solid rgba(255,93,115,.5);
+  color:#FFB3BE;border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:700;
+  font-variant-numeric:tabular-nums;
+  display:flex;align-items:center;gap:8px;
+}
+.rec-time::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--danger);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- analysis ---------- */
+#roll{
+  width:100%;height:220px;display:block;
+  background:#0A1128;border:1px solid var(--line);border-radius:var(--r);
+}
+.controls{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;align-items:flex-end}
+.ctrl{display:flex;flex-direction:column;gap:8px}
+.ctrl label{color:var(--dim);font-size:.78rem;font-weight:600}
+select{
+  appearance:none;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:10px 34px 10px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238B94BC' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  background:var(--panel-2);border:1px solid var(--line);color:var(--dim);
+  border-radius:10px;padding:10px 14px;font:inherit;font-size:.88rem;font-weight:650;cursor:pointer;
+  transition:all .15s ease;
+}
+.seg button.on{background:var(--mint-dim);border-color:var(--mint);color:var(--mint)}
+.slider-wrap{display:flex;align-items:center;gap:12px;min-width:200px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:99px;
+  background:linear-gradient(to right, var(--mint) var(--fill,40%), var(--line) var(--fill,40%));
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:3px solid var(--mint);box-shadow:0 0 10px rgba(69,239,197,.5);
+}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--mint)}
+.slider-val{font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;min-width:42px;color:var(--mint)}
+
+/* ---------- acapella grid ---------- */
+.grid{
+  display:grid;gap:12px;
+  grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+}
+.tile{
+  position:relative;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);background:#050815;
+  aspect-ratio:4/3;
+  transition:box-shadow .25s ease, border-color .25s ease;
+}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile.playing{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint), 0 0 22px rgba(69,239,197,.35)}
+.tile .tag{
+  position:absolute;left:8px;bottom:8px;
+  background:rgba(5,8,21,.78);border:1px solid rgba(69,239,197,.4);
+  color:var(--mint);border-radius:8px;padding:4px 10px;font-size:.75rem;font-weight:700;
+  backdrop-filter:blur(4px);
+}
+#acaStatus{margin-top:12px}
+#acaStatus b{color:var(--mint)}
+.progress-note{color:var(--blue);font-size:.85rem;font-weight:600;margin-top:10px;display:none}
+.progress-note.show{display:block}
+
+@media (max-width:520px){
+  :root{font-size:15px}
+  .panel{padding:14px;border-radius:16px}
+  .grid{grid-template-columns:repeat(2, 1fr)}
+  #roll{height:170px}
+  .controls{gap:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>아카펠라 <span class="accent">스튜디오</span></h1>
+  <p>노래 한 번 녹화하면, 화음이 쌓입니다</p>
+</header>
+
+<main>
+
+  <!-- STEP 1 : 녹화 -->
+  <section class="panel" id="stepRecord">
+    <div class="panel-head"><span class="dot"></span> 녹화 <span class="step-no">1 / 3</span></div>
+    <div class="cam-wrap">
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="cam-placeholder" id="camPlaceholder">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>카메라로 녹화하거나, 찍어 둔 영상을 업로드하세요</span>
+      </div>
+      <div class="rec-time" id="recTime" hidden>00:00</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnCam">카메라 켜기</button>
+      <button class="btn primary" id="btnRec" disabled>● 녹화 시작</button>
+      <button class="btn" id="btnUpload">📁 영상 업로드</button>
+      <input type="file" id="fileInput" accept="video/*,audio/*" hidden>
+    </div>
+    <p class="hint">💡 조용한 곳에서 <b>한 성부(단선율)</b>로 5–30초 정도 불러 주세요. 반주 없이 목소리만 있어야 음정 분석이 정확합니다. 업로드는 폰으로 찍은 영상(MP4/MOV/WebM)도 가능하고, 최대 90초까지 처리돼요.</p>
+  </section>
+
+  <!-- STEP 2 : 음 분석 결과 -->
+  <section class="panel" id="stepAnalysis" hidden>
+    <div class="panel-head"><span class="dot"></span> 음 분석 결과 <span class="step-no">2 / 3</span></div>
+    <div class="chips">
+      <span class="chip">감지된 음 <b id="noteCount">0개</b></span>
+      <span class="chip">길이 <b id="durChip">0초</b></span>
+      <span class="chip" id="solfegeChip">계이름 —</span>
+    </div>
+    <canvas id="roll"></canvas>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="keySel">조성</label>
+        <select id="keySel"></select>
+      </div>
+      <div class="ctrl">
+        <label>분할 (성부 수)</label>
+        <div class="seg" id="splitSeg">
+          <button data-n="2">2분할</button>
+          <button data-n="3">3분할</button>
+          <button data-n="4">4분할</button>
+          <button data-n="5">5분할</button>
+          <button data-n="6" class="on">6분할</button>
+        </div>
+      </div>
+      <div class="ctrl" style="flex:1;min-width:220px">
+        <label for="tune">오토튠 강도</label>
+        <div class="slider-wrap">
+          <input type="range" id="tune" min="0" max="100" value="48">
+          <span class="slider-val" id="tuneVal">48%</span>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btnMake">🎤 아카펠라 만들기</button>
+      <button class="btn" id="btnRestart">↺ 처음부터</button>
+    </div>
+    <p class="progress-note" id="makeProgress"></p>
+  </section>
+
+  <!-- STEP 3 : 아카펠라 -->
+  <section class="panel" id="stepAca" hidden>
+    <div class="panel-head"><span class="dot"></span> 아카펠라 <span class="step-no">3 / 3</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="row">
+      <button class="btn primary" id="btnPlay">▶ 재생</button>
+      <button class="btn" id="btnSave">⬇ 영상으로 저장 (WebM)</button>
+      <button class="btn" id="btnRestart2">↺ 처음부터</button>
+    </div>
+    <p class="hint" id="acaStatus"></p>
+    <p class="progress-note" id="saveProgress"></p>
+  </section>
+
+</main>
+
+<script>
+/* ======================= 공통 상태 ======================= */
+const $ = s => document.querySelector(s);
+const state = {
+  stream:null, recorder:null, chunks:[], blob:null, blobURL:null, mime:'',
+  audioCtx:null, audioBuf:null, mono:null,
+  track:null,          // {times[], midi[], rms[]}  (voiced only: midi>0)
+  segments:[],         // 피아노롤 표시용 노트 세그먼트
+  key:7,               // pitch class (0=C … 7=G)
+  split:6,
+  tune:0.48,
+  parts:[],            // 생성된 성부 [{name, buffer, gain, delay}]
+  playing:false, playNodes:[], playTimer:null, mirror:true,
+  exporting:false,
+};
+const KEY_NAMES = ['도(C)','도#(C#)','레(D)','레#(D#)','미(E)','파(F)','파#(F#)','솔(G)','솔#(G#)','라(A)','라#(A#)','시(B)'];
+const SOLFEGE   = ['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'];
+const SCALE = [0,2,4,5,7,9,11]; // 장조
+const PART_DEFS = [
+  {id:'mel',  name:'멜로디',          deg:0,  gain:1.0},
+  {id:'up3',  name:'위 3도',          deg:+2, gain:0.62},
+  {id:'dn3',  name:'아래 3도',        deg:-2, gain:0.62},
+  {id:'bass', name:'베이스 (옥타브↓)', deg:-7, gain:0.9},
+  {id:'dn5',  name:'아래 5도',        deg:-4, gain:0.55},
+  {id:'uni',  name:'유니즌',          deg:0,  gain:0.5, detune:9, delay:0.028},
+];
+const SPLIT_MAP = {2:['mel','dn3'],3:['mel','up3','dn3'],4:['mel','up3','dn3','bass'],
+                   5:['mel','up3','dn3','dn5','bass'],6:['up3','mel','uni','dn3','dn5','bass']};
+
+// 조성 select 채우기
+KEY_NAMES.forEach((n,i)=>{
+  const o=document.createElement('option'); o.value=i; o.textContent=n+' 장조';
+  $('#keySel').appendChild(o);
+});
+$('#keySel').value = 7;
+</script>
+
+<script>
+/* ======================= STEP 1 : 녹화 ======================= */
+const preview = $('#preview');
+
+$('#btnCam').addEventListener('click', async ()=>{
+  try{
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:'user', width:{ideal:1280}, height:{ideal:720} },
+      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:true }
+    });
+    preview.src=''; preview.loop=false;
+    preview.srcObject = state.stream;
+    preview.classList.add('mirror');
+    $('#camPlaceholder').style.display='none';
+    $('#btnCam').textContent='카메라 켜짐';
+    $('#btnCam').disabled = true;
+    $('#btnRec').disabled = false;
+  }catch(e){
+    alert('카메라/마이크 권한이 필요합니다.\n(HTTPS 주소 또는 localhost에서만 동작해요)\n\n'+e.message);
+  }
+});
+
+let recStart=0, recTick=null;
+$('#btnRec').addEventListener('click', ()=>{
+  if(state.recorder && state.recorder.state==='recording'){ stopRecording(); return; }
+  startRecording();
+});
+
+function pickMime(){
+  const cands=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];
+  for(const m of cands){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }
+  return '';
+}
+
+function startRecording(){
+  state.chunks=[];
+  state.mirror=true;
+  preview.src=''; preview.loop=false;
+  preview.srcObject=state.stream;
+  preview.classList.add('mirror');
+  state.mime = pickMime();
+  try{
+    state.recorder = new MediaRecorder(state.stream, state.mime?{mimeType:state.mime}:{});
+  }catch(e){ alert('이 브라우저는 녹화를 지원하지 않습니다: '+e.message); return; }
+  state.recorder.ondataavailable = e=>{ if(e.data.size) state.chunks.push(e.data); };
+  state.recorder.onstop = onRecorded;
+  state.recorder.start(200);
+  recStart = performance.now();
+  $('#recTime').hidden=false;
+  const btn=$('#btnRec'); btn.textContent='■ 녹화 정지'; btn.classList.remove('primary'); btn.classList.add('danger');
+  recTick = setInterval(()=>{
+    const s = (performance.now()-recStart)/1000;
+    $('#recTime').textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+    if(s>=60) stopRecording(); // 최대 60초
+  },200);
+}
+
+function stopRecording(){
+  clearInterval(recTick);
+  $('#recTime').hidden=true;
+  const btn=$('#btnRec'); btn.textContent='● 녹화 시작'; btn.classList.add('primary'); btn.classList.remove('danger');
+  if(state.recorder && state.recorder.state!=='inactive') state.recorder.stop();
+}
+
+async function onRecorded(){
+  state.blob = new Blob(state.chunks, {type: state.mime || 'video/webm'});
+  if(state.blobURL) URL.revokeObjectURL(state.blobURL);
+  state.blobURL = URL.createObjectURL(state.blob);
+  $('#btnRec').disabled = true; $('#btnRec').textContent='분석 중…';
+  try{
+    await analyze();
+    $('#stepAnalysis').hidden=false;
+    $('#stepAnalysis').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    alert('오디오 분석에 실패했습니다: '+e.message);
+  }finally{
+    $('#btnRec').disabled=false; $('#btnRec').textContent='● 다시 녹화';
+  }
+}
+
+/* ---------- 영상 업로드 ---------- */
+$('#btnUpload').addEventListener('click', ()=> $('#fileInput').click());
+$('#fileInput').addEventListener('change', async e=>{
+  const f=e.target.files[0];
+  e.target.value='';
+  if(!f) return;
+  stopPlayback();
+  state.blob=f; state.mime=f.type||'video/webm'; state.mirror=false;
+  if(state.blobURL) URL.revokeObjectURL(state.blobURL);
+  state.blobURL=URL.createObjectURL(f);
+  // 미리보기: 업로드 영상은 미러링 없이 표시
+  preview.srcObject=null; preview.classList.remove('mirror');
+  preview.src=state.blobURL; preview.loop=true; preview.muted=true;
+  preview.play().catch(()=>{});
+  $('#camPlaceholder').style.display='none';
+  const btn=$('#btnUpload'); const orig=btn.textContent;
+  btn.disabled=true; btn.textContent='분석 중…';
+  $('#stepAnalysis').hidden=true; $('#stepAca').hidden=true;
+  try{
+    await analyze();
+    $('#stepAnalysis').hidden=false;
+    $('#stepAnalysis').scrollIntoView({behavior:'smooth'});
+  }catch(err){
+    alert('이 영상의 오디오를 읽을 수 없습니다.\n(지원: MP4/MOV/WebM, 90초 이하)\n\n'+err.message);
+  }finally{
+    btn.disabled=false; btn.textContent=orig;
+  }
+});
+
+/* ======================= STEP 2 : 음 분석 ======================= */
+async function analyze(){
+  if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(state.audioCtx.state==='suspended') await state.audioCtx.resume();
+  const arr = await state.blob.arrayBuffer();
+  state.audioBuf = await state.audioCtx.decodeAudioData(arr.slice(0));
+  if(state.audioBuf.duration > 90) throw new Error('영상이 너무 깁니다 ('+Math.round(state.audioBuf.duration)+'초). 90초 이하로 잘라서 올려 주세요.');
+
+  // 모노 믹스다운
+  const n = state.audioBuf.length, ch = state.audioBuf.numberOfChannels;
+  const mono = new Float32Array(n);
+  for(let c=0;c<ch;c++){ const d=state.audioBuf.getChannelData(c); for(let i=0;i<n;i++) mono[i]+=d[i]/ch; }
+  state.mono = mono;
+
+  // 4배 다운샘플 후 피치 추적
+  const sr = state.audioBuf.sampleRate, dsr = sr/4;
+  const ds = new Float32Array(Math.floor(n/4));
+  for(let i=0;i<ds.length;i++){ const j=i*4; ds[i]=(mono[j]+mono[j+1]+mono[j+2]+mono[j+3])*0.25; }
+
+  const WIN=1024, HOP=256;
+  const times=[], midis=[], rmss=[];
+  const buf = new Float32Array(WIN);
+  for(let pos=0; pos+WIN<=ds.length; pos+=HOP){
+    buf.set(ds.subarray(pos,pos+WIN));
+    const f = detectPitch(buf, dsr);
+    times.push((pos+WIN/2)/dsr);
+    if(f>0){ midis.push(69+12*Math.log2(f/440)); } else { midis.push(-1); }
+    rmss.push(f>0 ? f.rms||0 : 0);
+    if(pos % (HOP*400) === 0) await tick();
+  }
+  // 미디안 스무딩(1회, 이웃 3)
+  const sm = midis.slice();
+  for(let i=1;i<midis.length-1;i++){
+    const a=[midis[i-1],midis[i],midis[i+1]].filter(v=>v>0);
+    if(midis[i]>0 && a.length===3){ a.sort((x,y)=>x-y); sm[i]=a[1]; }
+  }
+  state.track = {times, midi:sm, hopSec:HOP/dsr};
+
+  buildSegments();
+  state.key = detectKey();
+  $('#keySel').value = state.key;
+
+  // 칩 업데이트
+  $('#noteCount').textContent = state.segments.length + '개';
+  $('#durChip').textContent = state.audioBuf.duration.toFixed(1)+'초';
+  const names = state.segments.slice(0,10).map(s=>SOLFEGE[((Math.round(s.midi)%12)+12)%12]).join(' ');
+  $('#solfegeChip').textContent = '계이름 ' + (names||'—') + (state.segments.length>10?' …':'');
+  drawRoll();
+}
+
+/* 자기상관(ACF) 피치 검출 */
+function detectPitch(buf, sr){
+  const N=buf.length;
+  let rms=0; for(let i=0;i<N;i++) rms+=buf[i]*buf[i];
+  rms=Math.sqrt(rms/N);
+  if(rms<0.012) return -1;
+  // 양끝 무음 트리밍
+  let r1=0, r2=N-1, th=0.2*rms*3;
+  for(let i=0;i<N/2;i++){ if(Math.abs(buf[i])>=th){r1=i;break;} }
+  for(let i=1;i<N/2;i++){ if(Math.abs(buf[N-i])>=th){r2=N-i;break;} }
+  const b = buf.subarray(r1,r2), M=b.length;
+  if(M<64) return -1;
+  const maxLag=Math.min(M-1, Math.floor(sr/70)), minLag=Math.max(2, Math.floor(sr/1000));
+  const c=new Float32Array(maxLag+1);
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let s=0; for(let i=0;i<M-lag;i++) s+=b[i]*b[i+lag];
+    c[lag]=s;
+  }
+  let d=minLag; while(d<maxLag && c[d]>c[d+1]) d++;
+  let best=-1, bv=-1;
+  for(let lag=d;lag<=maxLag;lag++){ if(c[lag]>bv){bv=c[lag];best=lag;} }
+  if(best<=0) return -1;
+  let e0=0; for(let i=0;i<M;i++) e0+=b[i]*b[i];
+  if(bv/e0 < 0.3) return -1; // 유성음 신뢰도
+  // 포물선 보간
+  const x0=c[best-1]||0, x1=c[best], x2=c[best+1]||0;
+  const a=(x0+x2)/2-x1, bb=(x2-x0)/2;
+  let T=best; if(a) T = best - bb/(2*a);
+  const f = sr/T;
+  return (f>=70 && f<=1000) ? f : -1;
+}
+
+/* 피아노롤용 세그먼트 */
+function buildSegments(){
+  const {times, midi, hopSec} = state.track;
+  const segs=[]; let cur=null;
+  for(let i=0;i<midi.length;i++){
+    const m=midi[i];
+    if(m>0){
+      if(cur && Math.abs(m-cur.midi)<0.7){
+        cur.end=times[i]+hopSec; cur.vals.push(m);
+        cur.midi = cur.vals.reduce((a,b)=>a+b,0)/cur.vals.length;
+      }else{
+        if(cur && cur.end-cur.start>0.07) segs.push(cur);
+        cur={start:times[i], end:times[i]+hopSec, midi:m, vals:[m]};
+      }
+    }else{
+      if(cur && cur.end-cur.start>0.07) segs.push(cur);
+      cur=null;
+    }
+  }
+  if(cur && cur.end-cur.start>0.07) segs.push(cur);
+  state.segments = segs;
+}
+
+/* Krumhansl 장조 프로파일로 조성 감지 */
+function detectKey(){
+  const P=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+  const hist=new Array(12).fill(0);
+  for(const s of state.segments) hist[((Math.round(s.midi)%12)+12)%12] += (s.end-s.start);
+  let best=0,bv=-1e9;
+  for(let k=0;k<12;k++){
+    let sc=0; for(let pc=0;pc<12;pc++) sc += hist[(pc+k)%12]*P[pc];
+    if(sc>bv){bv=sc;best=k;}
+  }
+  return best;
+}
+
+/* 피아노롤 그리기 */
+function drawRoll(){
+  const cv=$('#roll'), dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*dpr; cv.height=h*dpr;
+  const g=cv.getContext('2d'); g.scale(dpr,dpr);
+  g.clearRect(0,0,w,h);
+  if(!state.segments.length){
+    g.fillStyle='#8B94BC'; g.font='13px Pretendard, sans-serif'; g.textAlign='center';
+    g.fillText('감지된 음이 없어요 — 조금 더 크게 불러 보세요', w/2, h/2);
+    return;
+  }
+  let lo=1e9, hi=-1e9;
+  for(const s of state.segments){ lo=Math.min(lo,s.midi); hi=Math.max(hi,s.midi); }
+  lo=Math.floor(lo)-2; hi=Math.ceil(hi)+2;
+  const dur = state.audioBuf.duration;
+  const px = m => h - ((m-lo)/(hi-lo))*(h-24) - 12;
+  const tx = t => 10 + (t/dur)*(w-20);
+  // 반음 가이드 라인
+  for(let m=lo;m<=hi;m++){
+    const y=px(m), inScale = SCALE.includes(((m - (+$('#keySel').value))%12+12)%12);
+    g.strokeStyle = inScale ? 'rgba(124,141,245,.22)' : 'rgba(124,141,245,.08)';
+    g.lineWidth=1; g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke();
+  }
+  // 노트 필
+  for(const s of state.segments){
+    const x=tx(s.start), ww=Math.max(6, tx(s.end)-x), y=px(s.midi), hh=9;
+    g.shadowColor='rgba(69,239,197,.55)'; g.shadowBlur=8;
+    g.fillStyle='#45EFC5';
+    roundRect(g, x, y-hh/2, ww, hh, 5); g.fill();
+    g.shadowBlur=0;
+    if(ww>26){
+      g.fillStyle='#04241B'; g.font='700 8px Pretendard, sans-serif'; g.textAlign='left'; g.textBaseline='middle';
+      g.fillText(SOLFEGE[((Math.round(s.midi)%12)+12)%12], x+4, y+0.5);
+    }
+  }
+}
+function roundRect(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+window.addEventListener('resize', ()=>{ if(state.segments.length) drawRoll(); });
+
+const tick = ()=> new Promise(r=>setTimeout(r,0));
+</script>
+<script>
+/* ======================= 컨트롤 ======================= */
+$('#keySel').addEventListener('change', e=>{ state.key=+e.target.value; drawRoll(); });
+$('#splitSeg').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  state.split=+b.dataset.n;
+  $('#splitSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+});
+const tuneEl=$('#tune');
+function syncTune(){
+  state.tune=tuneEl.value/100;
+  $('#tuneVal').textContent=tuneEl.value+'%';
+  tuneEl.style.setProperty('--fill', tuneEl.value+'%');
+}
+tuneEl.addEventListener('input', syncTune); syncTune();
+
+$('#btnRestart').addEventListener('click', restart);
+$('#btnRestart2').addEventListener('click', restart);
+function restart(){
+  stopPlayback();
+  $('#stepAnalysis').hidden=true; $('#stepAca').hidden=true;
+  $('#grid').innerHTML='';
+  state.parts=[]; state.segments=[]; state.track=null;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ======================= 화성 생성 ======================= */
+function nearestScaleMidi(m, key){ // 가장 가까운 스케일 음 (float midi 입력)
+  const r=Math.round(m);
+  let best=r, bd=99;
+  for(let o=-1;o<=1;o++) for(const s of SCALE){
+    const cand = Math.floor((r-key)/12+o)*12 + key + s;
+    const d=Math.abs(cand-m);
+    if(d<bd){bd=d;best=cand;}
+  }
+  return best;
+}
+function midiToDegree(m, key){ // 스케일 음(정수) → 디그리 인덱스
+  const rel=m-key, oct=Math.floor(rel/12), pc=((rel%12)+12)%12;
+  let idx=0,bd=99;
+  for(let i=0;i<7;i++){ const d=Math.abs(SCALE[i]-pc); if(d<bd){bd=d;idx=i;} }
+  return oct*7+idx;
+}
+function degreeToMidi(deg, key){
+  const oct=Math.floor(deg/7), idx=((deg%7)+7)%7;
+  return key + oct*12 + SCALE[idx];
+}
+
+/* 프레임별 목표 비율 곡선 만들기 */
+function buildRatioCurve(def){
+  const {midi}=state.track, key=state.key, T=state.tune;
+  const n=midi.length, curve=new Float32Array(n);
+  let last = def.deg===-7 ? 0.5 : Math.pow(2, (def.deg? SCALE_STEP_GUESS(def.deg):0)/12);
+  for(let i=0;i<n;i++){
+    const raw=midi[i];
+    if(raw>0){
+      const snap = nearestScaleMidi(raw, key);
+      const tunedDev = (raw-snap)*(1-T);           // 오토튠 적용 후 잔여 편차(비브라토 유지)
+      const deg = midiToDegree(snap, key);
+      const target = degreeToMidi(deg + def.deg, key) + tunedDev + (def.detune||0)/100;
+      last = Math.pow(2, (target-raw)/12);
+    }
+    curve[i]=last;
+  }
+  // EMA 스무딩(피치 점프 완화)
+  let e=curve[0];
+  for(let i=0;i<n;i++){ e=e*0.6+curve[i]*0.4; curve[i]=e; }
+  return curve;
+}
+function SCALE_STEP_GUESS(deg){ // 무성 구간 초기값용 대략치
+  return {2:4, [-2]:-3, [-4]:-7, [-7]:-12, 0:0}[deg]||0;
+}
+
+/* 2헤드 크로스페이드 그래뉼러 피치시프트 (가변 비율) */
+async function pitchShiftVar(input, sr, curve, hopSec){
+  const len=input.length;
+  const out=new Float32Array(len);
+  const W=Math.round(0.09*sr);            // 그레인 창 길이
+  const halfW=W>>1;
+  // 두 헤드: 창 시작(게인 0)에서 읽기 위치를 현재로 재동기화
+  const heads=[{off:0, read:0},{off:halfW, read:0}];
+  let r=curve[0]||1;
+  const slew=1-Math.exp(-1/(0.015*sr));   // 15ms 슬루
+  const invHop=1/(hopSec*sr);
+  for(let t=0;t<len;t++){
+    const fi=Math.min(curve.length-1, (t*invHop)|0);
+    r += (curve[fi]-r)*slew;
+    for(const h of heads){
+      const ph=(t+h.off)%W;
+      if(ph===0) h.read=t;                // 게인 0 지점에서 재동기화 (클릭 없음)
+      const gain=0.5-0.5*Math.cos(2*Math.PI*ph/W);
+      const p=h.read, p0=p|0, fr=p-p0;
+      if(p0>=0 && p0+1<len) out[t]+=(input[p0]*(1-fr)+input[p0+1]*fr)*gain;
+      h.read+=r;
+    }
+    if((t&0xFFFFF)===0) await tick();
+  }
+  return out;
+}
+
+$('#btnMake').addEventListener('click', async ()=>{
+  if(!state.track){ alert('먼저 녹화해 주세요.'); return; }
+  const btn=$('#btnMake'), prog=$('#makeProgress');
+  btn.disabled=true; prog.classList.add('show');
+  stopPlayback();
+  try{
+    const ids=SPLIT_MAP[state.split];
+    const defs=ids.map(id=>PART_DEFS.find(p=>p.id===id));
+    const sr=state.audioBuf.sampleRate, hopSec=state.track.hopSec;
+    state.parts=[];
+    for(let i=0;i<defs.length;i++){
+      const def=defs[i];
+      prog.textContent=`성부 생성 중… ${i+1} / ${defs.length}  (${def.name})`;
+      await tick();
+      const curve=buildRatioCurve(def);
+      const data=await pitchShiftVar(state.mono, sr, curve, hopSec);
+      const buf=state.audioCtx.createBuffer(1, data.length, sr);
+      buf.getChannelData(0).set(data);
+      state.parts.push({name:def.name, buffer:buf, gain:def.gain, delay:def.delay||0});
+    }
+    buildGrid();
+    $('#stepAca').hidden=false;
+    $('#acaStatus').innerHTML=`<b>${state.parts.length}개 성부 준비 완료</b> — ${KEY_NAMES[state.key]} 장조 · 오토튠 ${Math.round(state.tune*100)}%`;
+    prog.classList.remove('show');
+    $('#stepAca').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    prog.textContent='생성 실패: '+e.message;
+  }finally{ btn.disabled=false; }
+});
+
+/* ======================= 타일 그리드 & 재생 ======================= */
+function buildGrid(){
+  const grid=$('#grid'); grid.innerHTML='';
+  for(const p of state.parts){
+    const t=document.createElement('div'); t.className='tile';
+    const v=document.createElement('video');
+    v.src=state.blobURL; v.muted=true; v.playsInline=true; v.setAttribute('playsinline','');
+    if(state.mirror) v.classList.add('mirror');
+    v.preload='auto';
+    const tag=document.createElement('span'); tag.className='tag'; tag.textContent=p.name;
+    t.appendChild(v); t.appendChild(tag); grid.appendChild(t);
+    p.videoEl=v; p.tileEl=t;
+  }
+}
+
+$('#btnPlay').addEventListener('click', ()=>{
+  if(state.playing) stopPlayback(); else startPlayback();
+});
+
+async function startPlayback(){
+  if(!state.parts.length) return;
+  if(state.audioCtx.state==='suspended') await state.audioCtx.resume();
+  const t0=state.audioCtx.currentTime+0.18;
+  state.playNodes=[];
+  for(const p of state.parts){
+    const src=state.audioCtx.createBufferSource(); src.buffer=p.buffer;
+    const g=state.audioCtx.createGain(); g.gain.value=p.gain;
+    src.connect(g).connect(state.audioCtx.destination);
+    src.start(t0+p.delay);
+    state.playNodes.push(src);
+    p.videoEl.currentTime=0;
+    p.videoEl.play().catch(()=>{});
+    p.tileEl.classList.add('playing');
+  }
+  state.playing=true;
+  $('#btnPlay').textContent='■ 정지';
+  const dur=state.parts[0].buffer.duration;
+  state.playTimer=setTimeout(stopPlayback, dur*1000+400);
+}
+
+function stopPlayback(){
+  clearTimeout(state.playTimer);
+  for(const s of state.playNodes){ try{s.stop();}catch(e){} }
+  state.playNodes=[];
+  for(const p of state.parts){
+    if(p.videoEl){ p.videoEl.pause(); p.videoEl.currentTime=0; }
+    if(p.tileEl) p.tileEl.classList.remove('playing');
+  }
+  state.playing=false;
+  $('#btnPlay').textContent='▶ 재생';
+}
+
+/* ======================= WebM 내보내기 ======================= */
+$('#btnSave').addEventListener('click', exportVideo);
+
+async function exportVideo(){
+  if(!state.parts.length || state.exporting) return;
+  state.exporting=true;
+  stopPlayback();
+  const prog=$('#saveProgress'); prog.classList.add('show');
+  prog.textContent='영상 합성 중… 재생이 끝날 때까지 기다려 주세요';
+  const btn=$('#btnSave'); btn.disabled=true;
+  try{
+    const count=state.parts.length;
+    const cols = count<=2 ? count : (count===4 ? 2 : 3);
+    const rows = Math.ceil(count/cols);
+    const cellW=426, cellH=320, PAD=8;
+    const cv=document.createElement('canvas');
+    cv.width=cols*cellW+PAD*(cols+1); cv.height=rows*cellH+PAD*(rows+1);
+    const g=cv.getContext('2d');
+
+    // 그리기용 숨김 비디오 1개 (모든 타일 동일 소스)
+    const hv=document.createElement('video');
+    hv.src=state.blobURL; hv.muted=true; hv.playsInline=true; hv.setAttribute('playsinline','');
+    await new Promise(r=>{ hv.onloadeddata=r; hv.load(); });
+
+    // 오디오 믹스 → MediaStreamDestination
+    const dest=state.audioCtx.createMediaStreamDestination();
+    const t0=state.audioCtx.currentTime+0.3;
+    const srcs=[];
+    for(const p of state.parts){
+      const s=state.audioCtx.createBufferSource(); s.buffer=p.buffer;
+      const gn=state.audioCtx.createGain(); gn.gain.value=p.gain;
+      s.connect(gn).connect(dest);
+      s.start(t0+p.delay); srcs.push(s);
+    }
+
+    const fps=30;
+    const vs=cv.captureStream(fps);
+    const mixed=new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mime=pickMime();
+    const rec=new MediaRecorder(mixed, mime?{mimeType:mime}:{});
+    const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    const done=new Promise(r=>rec.onstop=r);
+    rec.start(200);
+    hv.currentTime=0; await hv.play();
+
+    let raf;
+    const draw=()=>{
+      g.fillStyle='#0A1128'; g.fillRect(0,0,cv.width,cv.height);
+      for(let i=0;i<count;i++){
+        const cx=PAD+(i%cols)*(cellW+PAD), cy=PAD+Math.floor(i/cols)*(cellH+PAD);
+        if(state.mirror){
+          g.save();
+          g.translate(cx+cellW, cy); g.scale(-1,1); // 카메라 녹화만 좌우반전 유지
+          drawCover(g, hv, 0, 0, cellW, cellH);
+          g.restore();
+        }else{
+          drawCover(g, hv, cx, cy, cellW, cellH);
+        }
+        g.strokeStyle='rgba(69,239,197,.7)'; g.lineWidth=2;
+        g.strokeRect(cx+1,cy+1,cellW-2,cellH-2);
+        const label=state.parts[i].name;
+        g.font='700 16px Pretendard, sans-serif';
+        const tw=g.measureText(label).width;
+        g.fillStyle='rgba(5,8,21,.78)';
+        g.fillRect(cx+10, cy+cellH-36, tw+20, 26);
+        g.fillStyle='#45EFC5'; g.textBaseline='middle'; g.textAlign='left';
+        g.fillText(label, cx+20, cy+cellH-23);
+      }
+      raf=requestAnimationFrame(draw);
+    };
+    draw();
+
+    const dur=state.parts[0].buffer.duration;
+    await new Promise(r=>setTimeout(r, (dur+0.6)*1000));
+    cancelAnimationFrame(raf);
+    hv.pause();
+    for(const s of srcs){ try{s.stop();}catch(e){} }
+    rec.stop(); await done;
+
+    const ext = (mime && mime.includes('mp4')) ? 'mp4' : 'webm';
+    const out=new Blob(chunks,{type:mime||'video/webm'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(out);
+    a.download=`acapella_${count}부_${KEY_NAMES[state.key].replace(/[()#]/g,'')}.${ext}`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    prog.textContent='저장 완료! 다운로드 폴더를 확인하세요 ✔';
+    setTimeout(()=>prog.classList.remove('show'), 4000);
+  }catch(e){
+    prog.textContent='저장 실패: '+e.message;
+  }finally{
+    btn.disabled=false; state.exporting=false;
+  }
+}
+
+function drawCover(g, video, x, y, w, h){
+  const vw=video.videoWidth||16, vh=video.videoHeight||9;
+  const s=Math.max(w/vw, h/vh);
+  const dw=vw*s, dh=vh*s;
+  g.drawImage(video, x+(w-dw)/2, y+(h-dh)/2, dw, dh);
+}
+</script>
+</body>
+</html>
